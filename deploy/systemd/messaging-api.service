@@ -1,0 +1,24 @@
+[Unit]
+Description=Slate Messaging Import API
+After=network.target
+
+[Service]
+Type=simple
+# Replace this path and user with your deployment location and service user.
+User=www-data
+WorkingDirectory=/opt/slate-messaging-api
+EnvironmentFile=/opt/slate-messaging-api/.env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/node dist/src/server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/slate-messaging-api
+
+[Install]
+WantedBy=multi-user.target
