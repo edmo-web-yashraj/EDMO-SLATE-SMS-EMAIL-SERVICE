@@ -5,7 +5,7 @@ import { sendValidationError } from "../../shared/http.js";
 import type { SlateClient } from "../../slate-client.js";
 import { emailImportRequestSchema } from "./schema.js";
 
-export function createEmailRouter(slateClient: SlateClient): Router {
+export function createEmailRouter(slateClient: SlateClient, importUrl: string): Router {
   const router = Router();
 
   router.post("/email-requests", async (req, res, next) => {
@@ -18,7 +18,7 @@ export function createEmailRouter(slateClient: SlateClient): Router {
       const createdAt = new Date().toISOString();
       const emails = result.data.emails.map((request) => ({ id: randomUUID(), createdAt, request }));
       try {
-        const slateResponse = await slateClient.importEmailRequests(emails);
+        const slateResponse = await slateClient.importEmailRequests(importUrl, emails);
         return res.status(202).json({
           success: true,
           message: "Email requests were accepted for import into Slate.",
@@ -40,7 +40,7 @@ export function createEmailRouter(slateClient: SlateClient): Router {
     const emailMessageId = idempotencyKey ?? randomUUID();
     const createdAt = new Date().toISOString();
     try {
-      const slateResponse = await slateClient.importEmailRequest(emailMessageId, createdAt, result.data);
+      const slateResponse = await slateClient.importEmailRequest(importUrl, emailMessageId, createdAt, result.data);
       return res.status(202).json({
         success: true,
         message: "Email request was accepted for import into Slate.",

@@ -24,9 +24,9 @@ export interface SlateSmsImportPayload {
 }
 
 export interface SlateClient {
-  importEmailRequest(id: string, createdAt: string, request: EmailRequest): Promise<{ status: number }>;
-  importEmailRequests(requests: Array<{ id: string; createdAt: string; request: EmailRequest }>): Promise<{ status: number }>;
-  importSmsRequests(requests: Array<{ id: string; createdAt: string; request: SmsRequest }>): Promise<{ status: number }>;
+  importEmailRequest(importUrl: string, id: string, createdAt: string, request: EmailRequest): Promise<{ status: number }>;
+  importEmailRequests(importUrl: string, requests: Array<{ id: string; createdAt: string; request: EmailRequest }>): Promise<{ status: number }>;
+  importSmsRequests(importUrl: string, requests: Array<{ id: string; createdAt: string; request: SmsRequest }>): Promise<{ status: number }>;
 }
 
 export class SlateUpstreamError extends Error {
@@ -37,8 +37,6 @@ export class SlateUpstreamError extends Error {
 }
 
 interface SlateClientOptions {
-  emailImportUrl: string;
-  smsImportUrl: string;
   username: string;
   password: string;
   timeoutMs: number;
@@ -63,11 +61,11 @@ export class HttpSlateClient implements SlateClient {
     this.cookieHeader = cookies.length > 0 ? cookies.join("; ") : undefined;
   }
 
-  async importEmailRequest(id: string, createdAt: string, request: EmailRequest): Promise<{ status: number }> {
-    return this.importEmailRequests([{ id, createdAt, request }]);
+  async importEmailRequest(importUrl: string, id: string, createdAt: string, request: EmailRequest): Promise<{ status: number }> {
+    return this.importEmailRequests(importUrl, [{ id, createdAt, request }]);
   }
 
-  async importEmailRequests(requests: Array<{ id: string; createdAt: string; request: EmailRequest }>): Promise<{ status: number }> {
+  async importEmailRequests(importUrl: string, requests: Array<{ id: string; createdAt: string; request: EmailRequest }>): Promise<{ status: number }> {
     const payload: SlateImportPayload = {
       emails: requests.map(({ id, createdAt, request }) => ({
         person_email: request.person_email,
@@ -78,7 +76,7 @@ export class HttpSlateClient implements SlateClient {
         email_message_id: id
       }))
     };
-    const response = await this.request(this.options.emailImportUrl, {
+    const response = await this.request(importUrl, {
       method: "POST",
       headers: {
         Authorization: this.authorization,
@@ -91,7 +89,7 @@ export class HttpSlateClient implements SlateClient {
     return { status: response.status };
   }
 
-  async importSmsRequests(requests: Array<{ id: string; createdAt: string; request: SmsRequest }>): Promise<{ status: number }> {
+  async importSmsRequests(importUrl: string, requests: Array<{ id: string; createdAt: string; request: SmsRequest }>): Promise<{ status: number }> {
     const payload: SlateSmsImportPayload = {
       sms: requests.map(({ id, createdAt, request }) => ({
         sms_person_phone: request.sms_person_phone,
@@ -101,7 +99,7 @@ export class HttpSlateClient implements SlateClient {
         sms_message_id: id
       }))
     };
-    const response = await this.request(this.options.smsImportUrl, {
+    const response = await this.request(importUrl, {
       method: "POST",
       headers: {
         Authorization: this.authorization,

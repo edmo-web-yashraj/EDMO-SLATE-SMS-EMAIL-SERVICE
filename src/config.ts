@@ -22,8 +22,10 @@ const envSchema = z.object({
     .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
     .default("info"),
   TRUST_PROXY: trustProxyFromString,
-  SLATE_EMAIL_IMPORT_URL: z.url(),
-  SLATE_SMS_IMPORT_URL: z.url(),
+  UNDERGRAD_EMAIL_SOURCE_FORMAT_URL: z.url(),
+  UNDERGRAD_SMS_SOURCE_FORMAT_URL: z.url(),
+  GRAD_EMAIL_SOURCE_FORMAT_URL: z.url(),
+  GRAD_SMS_SOURCE_FORMAT_URL: z.url(),
   SLATE_SERVICE_USERNAME: z.string().trim().min(1).refine((value) => !value.includes(":"), {
     message: "Must not contain a colon when using Basic Authentication."
   }),
@@ -45,8 +47,14 @@ export interface AppConfig {
   logLevel: "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";
   trustProxy: false | number;
   slate: {
-    emailImportUrl: string;
-    smsImportUrl: string;
+    undergrad: {
+      emailImportUrl: string;
+      smsImportUrl: string;
+    };
+    grad: {
+      emailImportUrl: string;
+      smsImportUrl: string;
+    };
     username: string;
     password: string;
     timeoutMs: number;
@@ -82,8 +90,10 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
   }
 
   const env = result.data;
-  requireHttps("SLATE_EMAIL_IMPORT_URL", env.SLATE_EMAIL_IMPORT_URL, env.NODE_ENV);
-  requireHttps("SLATE_SMS_IMPORT_URL", env.SLATE_SMS_IMPORT_URL, env.NODE_ENV);
+  requireHttps("UNDERGRAD_EMAIL_SOURCE_FORMAT_URL", env.UNDERGRAD_EMAIL_SOURCE_FORMAT_URL, env.NODE_ENV);
+  requireHttps("UNDERGRAD_SMS_SOURCE_FORMAT_URL", env.UNDERGRAD_SMS_SOURCE_FORMAT_URL, env.NODE_ENV);
+  requireHttps("GRAD_EMAIL_SOURCE_FORMAT_URL", env.GRAD_EMAIL_SOURCE_FORMAT_URL, env.NODE_ENV);
+  requireHttps("GRAD_SMS_SOURCE_FORMAT_URL", env.GRAD_SMS_SOURCE_FORMAT_URL, env.NODE_ENV);
 
   return {
     nodeEnv: env.NODE_ENV,
@@ -92,8 +102,14 @@ export function loadConfig(environment: NodeJS.ProcessEnv = process.env): AppCon
     logLevel: env.LOG_LEVEL,
     trustProxy: env.TRUST_PROXY,
     slate: {
-      emailImportUrl: env.SLATE_EMAIL_IMPORT_URL,
-      smsImportUrl: env.SLATE_SMS_IMPORT_URL,
+      undergrad: {
+        emailImportUrl: env.UNDERGRAD_EMAIL_SOURCE_FORMAT_URL,
+        smsImportUrl: env.UNDERGRAD_SMS_SOURCE_FORMAT_URL
+      },
+      grad: {
+        emailImportUrl: env.GRAD_EMAIL_SOURCE_FORMAT_URL,
+        smsImportUrl: env.GRAD_SMS_SOURCE_FORMAT_URL
+      },
       username: env.SLATE_SERVICE_USERNAME,
       password: env.SLATE_SERVICE_PASSWORD,
       timeoutMs: env.SLATE_TIMEOUT_MS,

@@ -5,7 +5,7 @@ import { idempotencyKeySchema } from "../../shared/schema.js";
 import type { SlateClient } from "../../slate-client.js";
 import { smsImportRequestSchema } from "./schema.js";
 
-export function createSmsRouter(slateClient: SlateClient): Router {
+export function createSmsRouter(slateClient: SlateClient, importUrl: string): Router {
   const router = Router();
 
   router.post("/sms-requests", async (req, res, next) => {
@@ -21,7 +21,7 @@ export function createSmsRouter(slateClient: SlateClient): Router {
     const createdAt = new Date().toISOString();
     const sms = requests.map((request) => ({ id: idempotencyKey ?? randomUUID(), createdAt, request }));
     try {
-      const slateResponse = await slateClient.importSmsRequests(sms);
+      const slateResponse = await slateClient.importSmsRequests(importUrl, sms);
       return res.status(202).json({
         success: true,
         message: isMultiple ? "SMS requests were accepted for import into Slate." : "SMS request was accepted for import into Slate.",

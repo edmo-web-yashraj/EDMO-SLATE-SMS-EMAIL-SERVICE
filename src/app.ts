@@ -62,8 +62,10 @@ export function createApp(config: AppConfig, slateClient: SlateClient, logger: L
     message: { success: false, error: { code: "RATE_LIMITED", message: "Too many requests. Try again later." } }
   }));
   app.use("/api", requireApiKey(config.apiKey));
-  app.use("/api", createEmailRouter(slateClient));
-  app.use("/api", createSmsRouter(slateClient));
+  app.use("/api/undergrad", createEmailRouter(slateClient, config.slate.undergrad.emailImportUrl));
+  app.use("/api/undergrad", createSmsRouter(slateClient, config.slate.undergrad.smsImportUrl));
+  app.use("/api/grad", createEmailRouter(slateClient, config.slate.grad.emailImportUrl));
+  app.use("/api/grad", createSmsRouter(slateClient, config.slate.grad.smsImportUrl));
 
   app.use((_req, res) => res.status(404).json({
     success: false,
